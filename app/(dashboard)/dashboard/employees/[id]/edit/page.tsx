@@ -23,8 +23,13 @@ export default function EditEmployeePage() {
     firstName: '',
     lastName: '',
     planityName: '',
+    email: '',
+    phone: '',
+    dateOfBirth: '',
+    hireDate: '',
     baseSalary: '',
     productCommissionRate: '',
+    workingDays: [] as string[],
   })
 
   useEffect(() => {
@@ -43,8 +48,13 @@ export default function EditEmployeePage() {
         firstName: data.firstName,
         lastName: data.lastName,
         planityName: data.planityName,
+        email: data.email || '',
+        phone: data.phone || '',
+        dateOfBirth: data.dateOfBirth ? data.dateOfBirth.split('T')[0] : '',
+        hireDate: data.hireDate ? data.hireDate.split('T')[0] : '',
         baseSalary: data.baseSalary.toString(),
         productCommissionRate: data.productCommissionRate.toString(),
+        workingDays: data.workingDays ? data.workingDays.split(',') : [],
       })
     } catch (err) {
       setError('Erreur lors du chargement')
@@ -58,22 +68,40 @@ export default function EditEmployeePage() {
     setFormData(prev => ({ ...prev, [name]: value }))
   }
 
+  function handleWorkingDayToggle(day: string) {
+    setFormData(prev => ({
+      ...prev,
+      workingDays: prev.workingDays.includes(day)
+        ? prev.workingDays.filter(d => d !== day)
+        : [...prev.workingDays, day]
+    }))
+  }
+
   async function handleSubmit(e: React.FormEvent) {
     e.preventDefault()
     setError('')
     setSaving(true)
 
     try {
+      const payload: any = {
+        firstName: formData.firstName,
+        lastName: formData.lastName,
+        planityName: formData.planityName,
+        baseSalary: parseFloat(formData.baseSalary),
+        productCommissionRate: parseFloat(formData.productCommissionRate),
+        workingDays: formData.workingDays.join(','),
+      }
+
+      // Only include optional fields if they have values
+      if (formData.email) payload.email = formData.email
+      if (formData.phone) payload.phone = formData.phone
+      if (formData.dateOfBirth) payload.dateOfBirth = new Date(formData.dateOfBirth).toISOString()
+      if (formData.hireDate) payload.hireDate = new Date(formData.hireDate).toISOString()
+
       const response = await fetch(`/api/employees/${employeeId}`, {
         method: 'PATCH',
         headers: { 'Content-Type': 'application/json' },
-        body: JSON.stringify({
-          firstName: formData.firstName,
-          lastName: formData.lastName,
-          planityName: formData.planityName,
-          baseSalary: parseFloat(formData.baseSalary),
-          productCommissionRate: parseFloat(formData.productCommissionRate),
-        }),
+        body: JSON.stringify(payload),
       })
 
       if (!response.ok) {
@@ -217,6 +245,58 @@ export default function EditEmployeePage() {
               />
             </div>
 
+            <div className="grid grid-cols-2 gap-4">
+              <div className="space-y-2">
+                <Label htmlFor="email">Email</Label>
+                <Input
+                  id="email"
+                  name="email"
+                  type="email"
+                  value={formData.email}
+                  onChange={handleChange}
+                  disabled={saving}
+                />
+              </div>
+
+              <div className="space-y-2">
+                <Label htmlFor="phone">Téléphone</Label>
+                <Input
+                  id="phone"
+                  name="phone"
+                  type="tel"
+                  value={formData.phone}
+                  onChange={handleChange}
+                  disabled={saving}
+                />
+              </div>
+            </div>
+
+            <div className="grid grid-cols-2 gap-4">
+              <div className="space-y-2">
+                <Label htmlFor="dateOfBirth">Date de naissance</Label>
+                <Input
+                  id="dateOfBirth"
+                  name="dateOfBirth"
+                  type="date"
+                  value={formData.dateOfBirth}
+                  onChange={handleChange}
+                  disabled={saving}
+                />
+              </div>
+
+              <div className="space-y-2">
+                <Label htmlFor="hireDate">Date d'embauche</Label>
+                <Input
+                  id="hireDate"
+                  name="hireDate"
+                  type="date"
+                  value={formData.hireDate}
+                  onChange={handleChange}
+                  disabled={saving}
+                />
+              </div>
+            </div>
+
             <div className="space-y-2">
               <Label htmlFor="baseSalary">Salaire de base (€)</Label>
               <Input
@@ -245,6 +325,31 @@ export default function EditEmployeePage() {
                 required
                 disabled={saving}
               />
+            </div>
+
+            <div className="space-y-2">
+              <Label>Jours de travail</Label>
+              <div className="grid grid-cols-3 gap-3">
+                {[
+                  { value: 'monday', label: 'Lundi' },
+                  { value: 'tuesday', label: 'Mardi' },
+                  { value: 'wednesday', label: 'Mercredi' },
+                  { value: 'thursday', label: 'Jeudi' },
+                  { value: 'friday', label: 'Vendredi' },
+                  { value: 'saturday', label: 'Samedi' },
+                ].map((day) => (
+                  <label key={day.value} className="flex items-center gap-2 cursor-pointer">
+                    <input
+                      type="checkbox"
+                      checked={formData.workingDays.includes(day.value)}
+                      onChange={() => handleWorkingDayToggle(day.value)}
+                      disabled={saving}
+                      className="w-4 h-4 text-blue-600 rounded focus:ring-blue-500"
+                    />
+                    <span className="text-sm">{day.label}</span>
+                  </label>
+                ))}
+              </div>
             </div>
 
             {error && (

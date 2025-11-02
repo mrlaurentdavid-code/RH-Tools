@@ -3,7 +3,7 @@
 echo "=== Testing Login ==="
 LOGIN_RESPONSE=$(curl -s -c /tmp/cookies.txt -X POST http://localhost:3030/api/auth/login \
   -H "Content-Type: application/json" \
-  -d '{"email":"admin@los-greengos.com","password":"LosGreengos2025!"}')
+  -d '{"email":"admin@apex-horizon.com","password":"ApexHorizon2025!"}')
 echo "$LOGIN_RESPONSE"
 
 echo ""

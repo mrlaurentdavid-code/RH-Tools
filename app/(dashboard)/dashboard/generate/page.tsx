@@ -72,7 +72,7 @@ export default function GeneratePage() {
       }
 
       // Rediriger vers la page de review
-      router.push(`/dashboard/generate/review/${data.report.id}`)
+      router.push(`/dashboard/generate/review/${data.reportId}`)
     } catch (err: any) {
       setError(err.message || 'Erreur lors de l\'upload')
       setUploading(false)
@@ -161,20 +161,20 @@ export default function GeneratePage() {
                   </p>
                   <p className="text-sm text-gray-500">ou cliquez pour sélectionner</p>
                 </div>
-                <label htmlFor="file-upload">
-                  <Button asChild variant="outline">
-                    <span>
-                      <input
-                        id="file-upload"
-                        type="file"
-                        className="sr-only"
-                        accept=".xlsx,.xls"
-                        onChange={handleFileChange}
-                      />
-                      Sélectionner un fichier
-                    </span>
-                  </Button>
-                </label>
+                <input
+                  id="file-upload"
+                  type="file"
+                  className="sr-only"
+                  accept=".xlsx,.xls"
+                  onChange={handleFileChange}
+                />
+                <Button
+                  variant="outline"
+                  onClick={() => document.getElementById('file-upload')?.click()}
+                  type="button"
+                >
+                  Sélectionner un fichier
+                </Button>
               </div>
             )}
           </div>

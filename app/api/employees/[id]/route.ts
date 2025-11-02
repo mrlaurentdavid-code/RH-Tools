@@ -7,8 +7,13 @@ const updateEmployeeSchema = z.object({
   firstName: z.string().min(1).optional(),
   lastName: z.string().min(1).optional(),
   planityName: z.string().min(1).optional(),
+  email: z.string().email().optional().nullable(),
+  phone: z.string().optional().nullable(),
+  dateOfBirth: z.string().datetime().optional().nullable(),
+  hireDate: z.string().datetime().optional().nullable(),
   baseSalary: z.number().positive().optional(),
   productCommissionRate: z.number().min(0).max(1).optional(),
+  workingDays: z.string().optional(),
   isActive: z.boolean().optional(),
 })
 

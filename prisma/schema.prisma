@@ -1,4 +1,4 @@
-// Los Greengos Salary Generator - Prisma Schema
+// Apex Horizon Salary Generator - Prisma Schema
 
 generator client {
   provider = "prisma-client-js"
@@ -23,14 +23,20 @@ model Employee {
   firstName            String
   lastName             String
   planityName          String           @unique
+  email                String?
+  phone                String?
+  dateOfBirth          DateTime?
+  hireDate             DateTime?
   baseSalary           Float
   productCommissionRate Float           @default(0.20)
+  workingDays          String           @default("monday,tuesday,wednesday,thursday,friday")
   isActive             Boolean          @default(true)
   createdAt            DateTime         @default(now())
   updatedAt            DateTime         @updatedAt
 
   commissionRules      CommissionRule[]
   leaves               Leave[]
+  leaveRequests        LeaveRequest[]
   reportEmployees      ReportEmployee[]
 
   @@index([planityName])
@@ -68,6 +74,32 @@ model Leave {
   @@index([startDate])
 }
 
+model LeaveRequest {
+  id                String    @id @default(cuid())
+  employeeId        String?
+  employeeFirstName String
+  employeeLastName  String
+  employeeEmail     String
+  startDate         DateTime
+  endDate           DateTime
+  type              String    @default("CP")
+  reason            String?
+  status            String    @default("pending")
+  googleSheetRowId  String?   @unique
+  approvedBy        String?
+  approvedAt        DateTime?
+  rejectionReason   String?
+  notificationSent  Boolean   @default(false)
+  createdAt         DateTime  @default(now())
+  updatedAt         DateTime  @updatedAt
+
+  employee          Employee? @relation(fields: [employeeId], references: [id], onDelete: SetNull)
+
+  @@index([status])
+  @@index([employeeId])
+  @@index([startDate])
+}
+
 model Report {
   id             String           @id @default(cuid())
   period         String
@@ -96,6 +128,7 @@ model ReportEmployee {
   leaves              String
   leaveDays           Int      @default(0)
   workDays            Int
+  isPartialMonth      Boolean  @default(false)
   generatedText       String
   createdAt           DateTime @default(now())
 

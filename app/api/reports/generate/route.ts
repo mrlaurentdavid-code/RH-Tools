@@ -2,7 +2,7 @@ import { NextRequest, NextResponse } from 'next/server'
 import { requireAuth } from '@/lib/auth'
 import { prisma } from '@/lib/prisma'
 import { parsePlanityExcel, matchEmployeeName } from '@/lib/excel'
-import { calculateCommissionCA, calculateCommissionProducts } from '@/lib/calculations'
+import { calculateCommissionCA, calculateCommissionProducts, calculateEmployeeWorkDays } from '@/lib/calculations'
 import { applyTemplate } from '@/lib/template'
 import crypto from 'crypto'
 
@@ -134,13 +134,13 @@ Congés: {leaves}`
         leaveDays = leave.days
       }
 
-      // Calculer jours travaillés (estimation)
-      const daysInMonth = new Date(
-        excelData.period.start.getFullYear(),
-        excelData.period.start.getMonth() + 1,
-        0
-      ).getDate()
-      const workDays = daysInMonth - leaveDays
+      // Calculer jours travaillés selon les jours ouvrables de l'employé
+      const workDays = calculateEmployeeWorkDays(
+        excelData.period.start,
+        excelData.period.end,
+        employee.workingDays,
+        leaveDays
+      )
 
       // Générer le texte
       const monthName = excelData.period.start.toLocaleDateString('fr-FR', { month: 'long' })

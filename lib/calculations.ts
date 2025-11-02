@@ -72,3 +72,40 @@ export function formatLeaves(startDate: Date, endDate: Date): string {
 
   return `du ${start} au ${end} inclus.`
 }
+
+/**
+ * Calcule le nombre de jours travaillés pour un employé dans une période donnée
+ * en fonction de ses jours de travail habituels
+ *
+ * @param startDate - Date de début de la période
+ * @param endDate - Date de fin de la période
+ * @param workingDays - Jours de travail de l'employé (ex: "monday,tuesday,wednesday,thursday,friday")
+ * @param leaveDays - Nombre de jours de congé à soustraire
+ * @returns Le nombre de jours effectivement travaillés
+ */
+export function calculateEmployeeWorkDays(
+  startDate: Date,
+  endDate: Date,
+  workingDays: string,
+  leaveDays: number = 0
+): number {
+  const dayNames = ['sunday', 'monday', 'tuesday', 'wednesday', 'thursday', 'friday', 'saturday']
+  const workingDaysSet = new Set(workingDays.split(',').map(d => d.trim().toLowerCase()))
+
+  let workDaysCount = 0
+  const current = new Date(startDate)
+
+  while (current <= endDate) {
+    const dayOfWeek = current.getDay() // 0 = Sunday, 1 = Monday, ..., 6 = Saturday
+    const dayName = dayNames[dayOfWeek]
+
+    if (workingDaysSet.has(dayName)) {
+      workDaysCount++
+    }
+
+    current.setDate(current.getDate() + 1)
+  }
+
+  // Soustraire les jours de congé
+  return Math.max(0, workDaysCount - leaveDays)
+}

@@ -1,6 +1,6 @@
-# 💈 Los Greengos Salary Generator
+# 💼 Apex Horizon Salary Generator
 
-Générateur automatique de déclarations de salaires pour Los Greengos SASU.
+Générateur automatique de déclarations de salaires pour Apex Horizon SASU.
 
 ## 🎯 Vue d'ensemble
 
@@ -66,8 +66,8 @@ Application web locale qui automatise la génération des déclarations mensuell
 
 ```bash
 # Cloner le repository
-git clone https://github.com/mrlaurentdavid-code/los-greengos-salary.git
-cd los-greengos-salary
+git clone https://github.com/mrlaurentdavid-code/apex-horizon-salary.git
+cd apex-horizon-salary
 
 # Installer les dépendances
 npm install
@@ -86,8 +86,8 @@ npm run dev
 L'application sera disponible sur **http://localhost:3030**
 
 ### Credentials par défaut
-- **Email:** `admin@los-greengos.com`
-- **Password:** `LosGreengos2025!`
+- **Email:** `admin@apex-horizon.com`
+- **Password:** `ApexHorizon2025!`
 
 ⚠️ **Important:** Changez le mot de passe après la première connexion !
 
@@ -175,7 +175,7 @@ Total primes: 650 + 93.63 + 35 = 778.63€
 ## 🗂️ Structure du projet
 
 ```
-los-greengos-salary/
+apex-horizon-salary/
 ├── app/
 │   ├── (auth)/              # Authentification
 │   ├── (dashboard)/         # Pages protégées
@@ -254,7 +254,7 @@ kill -9 <PID>
 ### Erreur de base de données
 ```bash
 # Recréer la DB
-rm prisma/losgreengos.db
+rm prisma/apexhorizon.db
 npx prisma db push
 npm run db:seed
 ```
@@ -269,11 +269,11 @@ npm run db:seed
 ## 📞 Support
 
 Pour toute question ou bug :
-- GitHub Issues : [los-greengos-salary/issues](https://github.com/mrlaurentdavid-code/los-greengos-salary/issues)
+- GitHub Issues : [apex-horizon-salary/issues](https://github.com/mrlaurentdavid-code/apex-horizon-salary/issues)
 
 ## 📜 Licence
 
-Propriétaire - Los Greengos SASU
+Propriétaire - Apex Horizon SASU
 
 ---
 

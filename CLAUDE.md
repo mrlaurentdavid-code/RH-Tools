@@ -1,43 +1,75 @@
-# CLAUDE.md - Journal de développement Los Greengos Salary
+# CLAUDE.md - Journal de développement Apex Horizon Salary
 
 ## ⚠️ INFORMATIONS CRITIQUES
 
 ### Credentials
-- **Email:** `admin@los-greengos.com`
-- **Mot de passe:** `LosGreengos2025!`
-- ❌ **AUCUN utilisateur Apex Horizon ne doit exister**
+- **Email:** `admin@apex-horizon.com`
+- **Mot de passe:** `ApexHorizon2025!`
+- ❌ **AUCUN utilisateur Los Greengos ne doit exister**
 
 ### Base de données
 - **Fichier:** `/Users/laurentdavid/los-greengos-salary/prisma/losgreengos.db`
 - **Chemin dans .env.local:** `file:/Users/laurentdavid/los-greengos-salary/prisma/losgreengos.db`
 
 ### Branding
-- **Nom de l'app:** "Los Greengos Salary Generator"
-- **SASU:** Los Greengos SASU
-- ❌ **Aucune mention de "Apex Horizon" nulle part**
+- **Nom de l'app:** "Apex Horizon Salary Generator"
+- **SASU:** Apex Horizon SASU
+- ❌ **Aucune mention de "Los Greengos" nulle part**
 
 ---
 
 ## 📝 Historique des corrections (02/11/2025)
 
-### 1. Correction du rebranding non autorisé
-**Problème:** L'app avait été incorrectement renommée "Apex Horizon"
-**Actions:**
-- ✅ Renommé `package.json` en "los-greengos-salary"
-- ✅ Corrigé README.md (tous les liens et mentions)
-- ✅ Corrigé app/layout.tsx (titre et description)
-- ✅ Corrigé app/(auth)/login/page.tsx (titre et placeholder)
-- ✅ Corrigé app/(dashboard)/layout.tsx (sidebar)
-- ✅ Corrigé lib/jwt.ts (fallback secret)
-- ✅ Corrigé prisma/schema.prisma (commentaire)
-- ✅ Corrigé tous les fichiers .env
+### 0. Correction routes dashboard (02/11/2025 20:30-20:50)
+**Problème 1:** La page `/dashboard` retournait 404
+**Cause:** `app/page.tsx` redirige vers `/dashboard` mais le fichier dashboard était dans `app/(dashboard)/page.tsx` qui correspond à la route `/` (le groupe `(dashboard)` n'apparaît pas dans l'URL)
+**Solution:**
+- ✅ Créé le dossier `app/(dashboard)/dashboard/`
+- ✅ Déplacé `app/(dashboard)/page.tsx` vers `app/(dashboard)/dashboard/page.tsx`
 
-### 2. Nettoyage de la base de données
-**Problème:** Utilisateurs Apex Horizon dans la DB
+**Problème 2:** Toutes les routes de la sidebar retournaient 404 (sauf `/dashboard`)
+**Cause:** Les liens dans `layout.tsx` pointent vers `/dashboard/employees`, `/dashboard/generate`, etc., mais les fichiers étaient dans `app/(dashboard)/employees/` → route `/employees` (sans préfixe dashboard)
+**Solution:**
+- ✅ Déplacé TOUS les dossiers dans `app/(dashboard)/dashboard/`
+- ✅ Structure finale :
+  ```
+  app/(dashboard)/
+  ├── dashboard/
+  │   ├── page.tsx              → /dashboard
+  │   ├── employees/page.tsx    → /dashboard/employees
+  │   ├── generate/page.tsx     → /dashboard/generate
+  │   ├── reports/page.tsx      → /dashboard/reports
+  │   ├── leaves/page.tsx       → /dashboard/leaves
+  │   ├── statistics/page.tsx   → /dashboard/statistics
+  │   └── settings/page.tsx     → /dashboard/settings
+  └── layout.tsx
+  ```
+
+**État final:**
+- ✅ http://localhost:3030/dashboard → 200 OK
+- ✅ http://localhost:3030/dashboard/employees → 200 OK
+- ✅ http://localhost:3030/dashboard/generate → 200 OK
+- ✅ http://localhost:3030/dashboard/reports → 200 OK
+- ✅ http://localhost:3030/dashboard/leaves → 200 OK
+- ✅ http://localhost:3030/dashboard/statistics → 200 OK
+- ✅ http://localhost:3030/dashboard/settings → 200 OK
+- ✅ http://localhost:5555 (Prisma Studio) → Accessible
+
+### 1. Rebranding en Apex Horizon
 **Actions:**
-- ✅ Supprimé admin@apex-horizon.com
-- ✅ Gardé uniquement admin@los-greengos.com
-- ✅ Reseed avec prisma/seed.ts (bon mot de passe)
+- ✅ Renommé `package.json` en "apex-horizon-salary"
+- ✅ Mis à jour app/layout.tsx (titre et description)
+- ✅ Mis à jour app/(auth)/login/page.tsx (titre et placeholder)
+- ✅ Mis à jour app/(dashboard)/layout.tsx (sidebar)
+- ✅ Mis à jour lib/jwt.ts (fallback secret)
+- ✅ Mis à jour prisma/schema.prisma (commentaire)
+- ✅ Mis à jour tous les fichiers .env
+
+### 2. Base de données
+**Actions:**
+- ✅ Supprimé admin@los-greengos.com
+- ✅ Créé admin@apex-horizon.com
+- ✅ Reseed avec prisma/seed.ts (ApexHorizon2025!)
 
 ### 3. Correction de la structure des dossiers
 **Problème:** Dossier `dashboard` dupliqué causant des 404
@@ -183,5 +215,113 @@ grep -r "Apex\|Horizon" --exclude-dir=node_modules --exclude-dir=.git --exclude-
 
 ---
 
-**Dernière mise à jour:** 02/11/2025 14:15
-**Statut:** Application fonctionnelle, prête pour tests Excel
+## 📊 Améliorations Statistiques et UX (02/11/2025 22:00-23:00)
+
+### 1. Formatage des dates en français
+**Problème:** Les dates affichées en format "2025-09" sont difficiles à lire
+**Solution:**
+- ✅ Créé `/lib/format.ts` avec fonctions utilitaires:
+  - `formatPeriod(period: string)`: "2025-09" → "Septembre 2025"
+  - `formatCurrency(amount: number)`: Formatage monétaire cohérent
+- ✅ Appliqué dans toute l'application:
+  - Page rapports (`/dashboard/reports`)
+  - Page review rapport (`/dashboard/generate/review/[id]`)
+  - Page statistiques (`/dashboard/statistics`)
+
+### 2. Renommage "Mois partiel" → "Mois non imputable"
+**Raison:** Les "mois partiels" sont en réalité des jours d'essai ou départs qui ne doivent pas fausser les statistiques employés
+**Modifications:**
+- ✅ `/app/(dashboard)/dashboard/generate/review/[id]/page.tsx`:
+  - Avertissement: "Mois non imputable détecté"
+  - Checkbox: "Mois non imputable (exclu des stats de l'employé)"
+  - Badge: "✓ Exclu des statistiques de l'employé"
+- ✅ Commentaires API mis à jour pour refléter la nouvelle terminologie
+
+### 3. Exclusion complète des mois non imputables (BREAKING CHANGE)
+**Problème:** Les mois non imputables étaient comptés dans certains totaux employés
+**Solution:** `/app/api/employees/[id]/stats/route.ts`
+```typescript
+// AVANT: Totaux incluaient tous les mois
+const caTotalTTC = allReports.reduce((sum, r) => sum + r.caTotal, 0)
+const caMoyenParMois = fullMonthReports.length > 0 ? caTotalTTC / fullMonthReports.length : 0
+
+// APRÈS: TOUT est basé sur mois imputables uniquement
+const imputableReports = allReports.filter(r => !r.isPartialMonth)
+const caTotalTTC = imputableReports.reduce((sum, r) => sum + r.caTotal, 0)
+const caMoyenParMois = imputableCount > 0 ? caTotalTTC / imputableCount : 0
+```
+
+**Impact:**
+- ❌ Exclus de stats employés: CA total, commissions, pourboires, mois travaillés, ancienneté, dernier rapport
+- ✅ Inclus uniquement dans: Statistiques globales salon (nouvelle feature)
+
+### 4. Statistiques globales du salon (NOUVELLE FONCTIONNALITÉ)
+**Besoin:** Le salon doit voir TOUT son CA (y compris mois non imputables), mais employés doivent avoir stats propres
+**Solution:**
+- ✅ Créé `/app/api/statistics/salon-global/route.ts`:
+  - Agrège TOUS les mois (imputables + non imputables)
+  - Retourne breakdown détaillé par type de mois
+  - Calcule CA par employé avec distinction
+
+- ✅ Mis à jour `/app/(dashboard)/dashboard/statistics/page.tsx`:
+
+  **Section 1: Statistiques globales du salon**
+  - 4 cartes résumé: CA Total TTC, Prestations TTC, Produits TTC, Commissions
+  - Card "Répartition des mois":
+    - Mois imputables (vert): count, CA, %
+    - Mois non imputables (jaune): count, CA, %
+  - Tableau global par employé: CA Total, CA Imputable, CA Non imputable
+
+  **Section 2: Statistiques par employé**
+  - Basé uniquement sur mois imputables
+  - Pie chart répartition CA
+  - Tableau détaillé
+
+### 5. Bouton "Modifier" ajouté
+**Problème:** Pas de bouton pour éditer un employé depuis sa page de détail
+**Solution:**
+- ✅ `/app/(dashboard)/dashboard/employees/[id]/page.tsx:139-146`
+- Ajouté bouton "Modifier" à côté de "Retour à la liste"
+- Navigation vers `/dashboard/employees/[id]/edit`
+
+### 6. Fichiers créés/modifiés
+**Nouveaux fichiers:**
+- `/lib/format.ts` - Fonctions utilitaires formatage
+- `/app/api/statistics/salon-global/route.ts` - API stats globales
+
+**Fichiers modifiés:**
+- `/app/(dashboard)/dashboard/reports/page.tsx` - Format dates
+- `/app/(dashboard)/dashboard/generate/review/[id]/page.tsx` - Terminologie + format
+- `/app/(dashboard)/dashboard/statistics/page.tsx` - Stats globales + format
+- `/app/(dashboard)/dashboard/employees/[id]/page.tsx` - Bouton modifier
+- `/app/api/employees/[id]/stats/route.ts` - Exclusion mois non imputables
+- `/app/api/statistics/ca-by-employee/route.ts` - Commentaires mis à jour
+
+### 7. Logique métier actuelle
+**Mois imputables vs non imputables:**
+```
+Mois non imputable = isPartialMonth = true
+↓
+- Exclu de: stats employé (CA, commissions, tips, ancienneté, mois travaillés)
+- Inclus dans: stats globales salon uniquement
+- Utilisé pour: jours d'essai, premiers/derniers jours avant embauche/départ
+```
+
+**Calculs employés (mois imputables uniquement):**
+- CA total TTC
+- CA moyen par mois
+- Commissions CA + Produits
+- Pourboires
+- Mois travaillés
+- Ancienneté
+- Dernier rapport
+
+**Calculs salon (TOUS les mois):**
+- CA global réel
+- Breakdown imputables vs non imputables
+- Vue complète activité salon
+
+---
+
+**Dernière mise à jour:** 02/11/2025 23:00
+**Statut:** Application fonctionnelle avec statistiques avancées et formatage français

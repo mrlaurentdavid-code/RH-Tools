@@ -23,7 +23,23 @@ export async function GET() {
       orderBy: { generatedAt: 'desc' },
     })
 
-    return NextResponse.json(reports)
+    // Ajouter les stats CA pour chaque rapport
+    const reportsWithStats = reports.map(report => {
+      const totalCA = report.employees.reduce((sum, emp) => sum + emp.caTotal, 0)
+      const totalCommissions = report.employees.reduce((sum, emp) => sum + emp.commissionCA + emp.commissionProducts, 0)
+      const totalTips = report.employees.reduce((sum, emp) => sum + emp.tips, 0)
+
+      return {
+        ...report,
+        stats: {
+          totalCA,
+          totalCommissions,
+          totalTips,
+        },
+      }
+    })
+
+    return NextResponse.json(reportsWithStats)
   } catch (error) {
     console.error('Error fetching reports:', error)
     return NextResponse.json(
