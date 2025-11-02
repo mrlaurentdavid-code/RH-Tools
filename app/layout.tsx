@@ -5,8 +5,8 @@ import "./globals.css";
 const inter = Inter({ subsets: ["latin"] });
 
 export const metadata: Metadata = {
-  title: "Los Greengos Salary Generator",
-  description: "Générateur de déclarations de salaires pour Los Greengos SASU",
+  title: "Apex Horizon Salary Generator",
+  description: "Générateur de déclarations de salaires pour Apex Horizon SASU",
 };
 
 export default function RootLayout({

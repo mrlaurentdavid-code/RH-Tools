@@ -3,7 +3,7 @@ import jwt from 'jsonwebtoken'
 import { cookies } from 'next/headers'
 import { prisma } from './prisma'
 
-const JWT_SECRET = process.env.JWT_SECRET || 'LosGreengos2025SuperSecretKey!ChangeMe'
+const JWT_SECRET = process.env.JWT_SECRET || 'ApexHorizon2025SuperSecretKey!ChangeMe'
 const JWT_EXPIRES_IN = process.env.JWT_EXPIRES_IN || '30d'
 
 export interface JWTPayload {
