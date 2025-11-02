@@ -114,6 +114,10 @@ function parseStatsSheet(data: any[][]): PlanityStatsRow[] {
     const collaborateur = row[collabIndex]?.toString().trim()
     if (!collaborateur || collaborateur === '') continue
 
+    // Filtrer les lignes non-employés
+    const ignored = ['boutique en ligne', 'non attribués', 'non attribué', 'total']
+    if (ignored.some(term => collaborateur.toLowerCase().includes(term))) continue
+
     stats.push({
       collaborateur,
       caPrestations: parseFloat(row[caPrestationsIndex] || 0),
@@ -155,6 +159,10 @@ function parseTipsSheet(data: any[][]): PlanityTipsRow[] {
 
     const collaborateur = row[collabIndex]?.toString().trim()
     if (!collaborateur || collaborateur === '') continue
+
+    // Filtrer les lignes non-employés
+    const ignored = ['boutique en ligne', 'non attribués', 'non attribué', 'total']
+    if (ignored.some(term => collaborateur.toLowerCase().includes(term))) continue
 
     tips.push({
       collaborateur,

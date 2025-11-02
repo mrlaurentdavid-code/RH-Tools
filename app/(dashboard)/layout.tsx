@@ -18,7 +18,7 @@ export default async function DashboardLayout({
       {/* Sidebar */}
       <aside className="w-64 bg-white border-r border-gray-200">
         <div className="p-6">
-          <h1 className="text-xl font-bold text-primary">Apex Horizon</h1>
+          <h1 className="text-xl font-bold text-primary">Los Greengos</h1>
           <p className="text-sm text-gray-500 mt-1">Salary Generator</p>
         </div>
 

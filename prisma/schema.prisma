@@ -1,4 +1,4 @@
-// Apex Horizon Salary Generator - Prisma Schema
+// Los Greengos Salary Generator - Prisma Schema
 
 generator client {
   provider = "prisma-client-js"

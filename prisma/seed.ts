@@ -7,15 +7,15 @@ async function main() {
   console.log('🌱 Seeding database...')
 
   // Créer l'utilisateur admin par défaut
-  const hashedPassword = await bcrypt.hash('ApexHorizon2025!', 10)
+  const hashedPassword = await bcrypt.hash('LosGreengos2025!', 10)
 
   const user = await prisma.user.upsert({
-    where: { email: 'admin@apex-horizon.com' },
+    where: { email: 'admin@los-greengos.com' },
     update: {},
     create: {
-      email: 'admin@apex-horizon.com',
+      email: 'admin@los-greengos.com',
       password: hashedPassword,
-      name: 'Admin Apex Horizon',
+      name: 'Admin Los Greengos',
     },
   })
 

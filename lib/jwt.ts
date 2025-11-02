@@ -1,21 +1,29 @@
-import jwt from 'jsonwebtoken'
+import { SignJWT, jwtVerify } from 'jose'
 
-const JWT_SECRET = process.env.JWT_SECRET || 'ApexHorizon2025SuperSecretKey!ChangeMe'
+const JWT_SECRET = process.env.JWT_SECRET || 'LosGreengos2025SuperSecretKey!ChangeMe'
 const JWT_EXPIRES_IN = process.env.JWT_EXPIRES_IN || '30d'
+
+// Convert secret to Uint8Array for jose
+const secret = new TextEncoder().encode(JWT_SECRET)
 
 export interface JWTPayload {
   userId: string
   email: string
 }
 
-export function generateToken(payload: JWTPayload): string {
-  return jwt.sign(payload, JWT_SECRET, { expiresIn: JWT_EXPIRES_IN })
+export async function generateToken(payload: JWTPayload): Promise<string> {
+  return new SignJWT(payload)
+    .setProtectedHeader({ alg: 'HS256' })
+    .setIssuedAt()
+    .setExpirationTime(JWT_EXPIRES_IN)
+    .sign(secret)
 }
 
-export function verifyToken(token: string): JWTPayload | null {
+export async function verifyToken(token: string): Promise<JWTPayload | null> {
   try {
-    return jwt.verify(token, JWT_SECRET) as JWTPayload
-  } catch {
+    const { payload } = await jwtVerify(token, secret)
+    return payload as JWTPayload
+  } catch (error) {
     return null
   }
 }

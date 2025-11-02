@@ -198,8 +198,27 @@ Congés: {leaves}`
       },
     })
 
+    // Générer le texte complet du rapport
+    const reportText = report.employees
+      .map(emp => emp.generatedText)
+      .join('\n\n---\n\n')
+
+    // Formatter les données pour le frontend
+    const employeesForDisplay = report.employees.map(emp => ({
+      name: `${emp.employee.firstName} ${emp.employee.lastName}`,
+      caPrestationsTTC: emp.caPrestationsTTC,
+      commissionCA: emp.commissionCA,
+      caProductsHT: emp.caProductsTTC, // Note: stored as TTC but shown as HT in display
+      commissionProducts: emp.commissionProducts,
+      tips: emp.tips,
+      totalGross: emp.commissionCA + emp.commissionProducts + emp.tips,
+    }))
+
     return NextResponse.json({
-      report,
+      period,
+      reportText,
+      employees: employeesForDisplay,
+      reportId: report.id,
       warnings,
     })
   } catch (error: any) {

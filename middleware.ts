@@ -2,7 +2,7 @@ import { NextResponse } from 'next/server'
 import type { NextRequest } from 'next/server'
 import { verifyToken } from './lib/jwt'
 
-export function middleware(request: NextRequest) {
+export async function middleware(request: NextRequest) {
   const token = request.cookies.get('auth_token')?.value
   const { pathname } = request.nextUrl
 
@@ -11,7 +11,7 @@ export function middleware(request: NextRequest) {
   const isPublicRoute = publicRoutes.some(route => pathname.startsWith(route))
 
   // If accessing login while authenticated, redirect to dashboard
-  if (isPublicRoute && token && verifyToken(token)) {
+  if (isPublicRoute && token && await verifyToken(token)) {
     return NextResponse.redirect(new URL('/dashboard', request.url))
   }
 
@@ -21,10 +21,13 @@ export function middleware(request: NextRequest) {
   }
 
   // Verify token validity
-  if (!isPublicRoute && token && !verifyToken(token)) {
-    const response = NextResponse.redirect(new URL('/login', request.url))
-    response.cookies.delete('auth_token')
-    return response
+  if (!isPublicRoute && token) {
+    const payload = await verifyToken(token)
+    if (!payload) {
+      const response = NextResponse.redirect(new URL('/login', request.url))
+      response.cookies.delete('auth_token')
+      return response
+    }
   }
 
   return NextResponse.next()

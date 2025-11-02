@@ -35,21 +35,30 @@ export async function POST(request: NextRequest) {
     }
 
     // Generate token
-    const token = generateToken({
+    const token = await generateToken({
       userId: user.id,
       email: user.email,
     })
 
-    // Set cookie
-    await setAuthCookie(token)
-
-    return NextResponse.json({
+    // Create response with cookie
+    const response = NextResponse.json({
       user: {
         id: user.id,
         email: user.email,
         name: user.name,
       },
     })
+
+    // Set cookie in response
+    response.cookies.set('auth_token', token, {
+      httpOnly: true,
+      secure: process.env.NODE_ENV === 'production',
+      sameSite: 'lax',
+      maxAge: 60 * 60 * 24 * 30, // 30 days
+      path: '/',
+    })
+
+    return response
   } catch (error) {
     if (error instanceof z.ZodError) {
       return NextResponse.json(

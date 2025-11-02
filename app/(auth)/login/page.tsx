@@ -45,7 +45,7 @@ export default function LoginPage() {
   return (
     <Card>
       <CardHeader className="space-y-1">
-        <CardTitle className="text-2xl text-center">Apex Horizon</CardTitle>
+        <CardTitle className="text-2xl text-center">Los Greengos</CardTitle>
         <CardDescription className="text-center">
           Connexion au générateur de salaires
         </CardDescription>
@@ -57,7 +57,7 @@ export default function LoginPage() {
             <Input
               id="email"
               type="email"
-              placeholder="admin@apex-horizon.com"
+              placeholder="admin@los-greengos.com"
               value={email}
               onChange={(e) => setEmail(e.target.value)}
               required

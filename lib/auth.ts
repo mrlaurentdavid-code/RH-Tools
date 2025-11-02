@@ -43,7 +43,7 @@ export async function getCurrentUser() {
   const token = await getAuthToken()
   if (!token) return null
 
-  const payload = verifyToken(token)
+  const payload = await verifyToken(token)
   if (!payload) return null
 
   const user = await prisma.user.findUnique({
