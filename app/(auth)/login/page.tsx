@@ -34,9 +34,8 @@ export default function LoginPage() {
         return
       }
 
-      // Redirect to dashboard
-      router.push('/dashboard')
-      router.refresh()
+      // Redirect to dashboard with full page reload
+      window.location.href = '/dashboard'
     } catch (err) {
       setError('Erreur de connexion. Veuillez réessayer.')
       setLoading(false)
