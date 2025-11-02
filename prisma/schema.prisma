@@ -1,0 +1,124 @@
+// Los Greengos Salary Generator - Prisma Schema
+
+generator client {
+  provider = "prisma-client-js"
+}
+
+datasource db {
+  provider = "sqlite"
+  url      = env("DATABASE_URL")
+}
+
+model User {
+  id        String   @id @default(cuid())
+  email     String   @unique
+  password  String
+  name      String
+  createdAt DateTime @default(now())
+  updatedAt DateTime @updatedAt
+}
+
+model Employee {
+  id                   String           @id @default(cuid())
+  firstName            String
+  lastName             String
+  planityName          String           @unique
+  baseSalary           Float
+  productCommissionRate Float           @default(0.20)
+  isActive             Boolean          @default(true)
+  createdAt            DateTime         @default(now())
+  updatedAt            DateTime         @updatedAt
+
+  commissionRules      CommissionRule[]
+  leaves               Leave[]
+  reportEmployees      ReportEmployee[]
+
+  @@index([planityName])
+  @@index([isActive])
+}
+
+model CommissionRule {
+  id         String   @id @default(cuid())
+  employeeId String
+  minAmount  Float
+  commission Float
+  isActive   Boolean  @default(true)
+  createdAt  DateTime @default(now())
+  updatedAt  DateTime @updatedAt
+
+  employee   Employee @relation(fields: [employeeId], references: [id], onDelete: Cascade)
+
+  @@index([employeeId])
+}
+
+model Leave {
+  id         String   @id @default(cuid())
+  employeeId String
+  startDate  DateTime
+  endDate    DateTime
+  type       String   @default("PAID_LEAVE")
+  days       Int
+  notes      String?
+  createdAt  DateTime @default(now())
+  updatedAt  DateTime @updatedAt
+
+  employee   Employee @relation(fields: [employeeId], references: [id], onDelete: Cascade)
+
+  @@index([employeeId])
+  @@index([startDate])
+}
+
+model Report {
+  id             String           @id @default(cuid())
+  period         String
+  startDate      DateTime
+  endDate        DateTime
+  generatedAt    DateTime         @default(now())
+  excelFileName  String
+  excelFileHash  String
+
+  employees      ReportEmployee[]
+
+  @@unique([period])
+  @@index([period])
+}
+
+model ReportEmployee {
+  id                  String   @id @default(cuid())
+  reportId            String
+  employeeId          String
+  caPrestationsTTC    Float
+  caProductsTTC       Float
+  caTotal             Float
+  commissionCA        Float
+  commissionProducts  Float
+  tips                Float
+  leaves              String
+  leaveDays           Int      @default(0)
+  workDays            Int
+  generatedText       String
+  createdAt           DateTime @default(now())
+
+  report              Report   @relation(fields: [reportId], references: [id], onDelete: Cascade)
+  employee            Employee @relation(fields: [employeeId], references: [id])
+
+  @@index([reportId])
+  @@index([employeeId])
+}
+
+model Template {
+  id        String   @id @default(cuid())
+  name      String   @unique
+  content   String
+  isActive  Boolean  @default(false)
+  createdAt DateTime @default(now())
+  updatedAt DateTime @updatedAt
+
+  @@index([isActive])
+}
+
+model Settings {
+  id    String @id @default(cuid())
+  key   String @unique
+  value String
+}
