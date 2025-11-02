@@ -1,15 +1,11 @@
 import bcrypt from 'bcrypt'
-import jwt from 'jsonwebtoken'
 import { cookies } from 'next/headers'
 import { prisma } from './prisma'
+import { generateToken, verifyToken } from './jwt'
 
-const JWT_SECRET = process.env.JWT_SECRET || 'ApexHorizon2025SuperSecretKey!ChangeMe'
-const JWT_EXPIRES_IN = process.env.JWT_EXPIRES_IN || '30d'
-
-export interface JWTPayload {
-  userId: string
-  email: string
-}
+// Re-export JWT types and functions
+export { generateToken, verifyToken }
+export type { JWTPayload } from './jwt'
 
 export async function hashPassword(password: string): Promise<string> {
   return bcrypt.hash(password, 10)
@@ -20,18 +16,6 @@ export async function verifyPassword(
   hashedPassword: string
 ): Promise<boolean> {
   return bcrypt.compare(password, hashedPassword)
-}
-
-export function generateToken(payload: JWTPayload): string {
-  return jwt.sign(payload, JWT_SECRET, { expiresIn: JWT_EXPIRES_IN })
-}
-
-export function verifyToken(token: string): JWTPayload | null {
-  try {
-    return jwt.verify(token, JWT_SECRET) as JWTPayload
-  } catch {
-    return null
-  }
 }
 
 export async function setAuthCookie(token: string) {
